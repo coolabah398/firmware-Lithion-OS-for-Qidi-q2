@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""lithion-ai - control Lithion OS AI Guardian from SSH. Works even if the AI code,
+Moonraker or the settings file is broken (stdlib only, no AI imports).
+  lithion-ai status | on | off | panic | unpanic | reset | safe-boot on|off
+"""
+import json, os, sys, urllib.request, signal
+from pathlib import Path
+CFG = os.path.expanduser(os.environ.get("LITHION_AI_CONFIG_DIR", "~/printer_data/config"))
+DIR = os.path.join(CFG, "ai-guardian")
+SETTINGS = os.path.join(DIR, "settings.json")
+FLAG = os.path.join(CFG, "ai-guardian.disabled")
+SAFE = os.path.join(CFG, "lithion-safe-mode")
+HERE = os.path.dirname(os.path.realpath(__file__))
+DEFAULTS = os.environ.get("LITHION_AI_DEFAULTS", os.path.join(HERE, "..", "defaults.json"))
+MR = os.environ.get("MOONRAKER_URL", "http://127.0.0.1:7125")
+BUILTIN = {"enabled": False, "diagnostics": False, "repairs": False, "quality_monitor": False,
+           "cloud": False, "quality_url": "", "cloud_url": "", "poll_s": 20}
+
+def atomic(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp-cli"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2, sort_keys=True); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+    fd = os.open(os.path.dirname(path), os.O_RDONLY); os.fsync(fd); os.close(fd)
+
+def read():
+    try:
+        with open(SETTINGS) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else None
+    except Exception:
+        return None
+
+def post(path, timeout=3):
+    try:
+        req = urllib.request.Request(MR + path, data=b"", method="POST")
+        return json.loads(urllib.request.urlopen(req, timeout=timeout).read())["result"]
+    except Exception as e:
+        return None
+
+def touch(p):
+    with open(p, "w") as f:
+        f.write("created by lithion-ai\n"); f.flush(); os.fsync(f.fileno())
+
+def stop_own_workers():
+    """Stop only workers belonging to this exact settings file."""
+    expected = os.path.realpath(SETTINGS)
+    count = 0
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            argv = [os.fsdecode(x) for x in argv if x]
+            if len(argv) < 4 or os.path.basename(argv[1]) != 'ai_worker.py':
+                continue
+            i = argv.index('--settings')
+            if os.path.realpath(argv[i+1]) != expected:
+                continue
+            if proc.stat().st_uid != os.getuid():
+                continue
+            os.kill(int(proc.name), signal.SIGTERM)
+            count += 1
+        except (OSError, ValueError, IndexError):
+            continue
+    return count
+
+def main(a):
+    cmd = a[0] if a else "status"
+    if cmd == "status":
+        s = read()
+        print("settings:", json.dumps(s) if s is not None else "MISSING OR CORRUPT (AI treated as off)")
+        print("emergency flag:", "PRESENT (AI inhibited)" if os.path.exists(FLAG) else "absent")
+        print("safe boot flag:", "PRESENT (AI inhibited)" if os.path.exists(SAFE) else "absent")
+        try:
+            r = json.loads(urllib.request.urlopen(MR + "/server/ai_guardian/status", timeout=3).read())["result"]
+            print("live state:", r["state"], "worker pid:", r["worker_pid"])
+        except Exception:
+            print("live state: Moonraker/AI component not reachable (that is fine for printing)")
+    elif cmd in ("on", "off"):
+        s = read() or dict(BUILTIN)
+        s["enabled"] = cmd == "on"
+        if cmd == "on":
+            s["diagnostics"] = True
+        atomic(SETTINGS, s)
+        r = post("/server/ai_guardian/set?enabled=%s&diagnostics=%s" % (str(s["enabled"]).lower(), str(s["diagnostics"]).lower()))
+        if cmd == "off":
+            stop_own_workers()
+        print("AI Guardian %s (settings saved%s)" % (cmd.upper(), ", applied live" if r else "; Moonraker not reachable - applies on next start"))
+    elif cmd == "panic":
+        os.makedirs(CFG, exist_ok=True)
+        touch(FLAG)
+        s = read()
+        if s is not None:
+            s["enabled"] = False; atomic(SETTINGS, s)
+        post("/server/ai_guardian/disable")
+        stop_own_workers()
+        print("AI Guardian emergency-disabled: flag file %s created; matching worker termination requested." % FLAG)
+    elif cmd == "unpanic":
+        if os.path.exists(FLAG):
+            os.remove(FLAG)
+        print("emergency flag removed (AI stays off until you switch it on)")
+    elif cmd == "reset":
+        try:
+            with open(DEFAULTS) as f:
+                d = json.load(f)
+        except Exception:
+            d = dict(BUILTIN)
+        atomic(SETTINGS, d)
+        post("/server/ai_guardian/disable")
+        print("AI Guardian settings reset to factory defaults (all OFF). History kept.")
+    elif cmd == "safe-boot" and len(a) > 1:
+        if a[1] == "on":
+            touch(SAFE); print("safe boot ON: Lithion OS starts without AI Guardian (%s)" % SAFE)
+        else:
+            if os.path.exists(SAFE):
+                os.remove(SAFE)
+            print("safe boot OFF")
+    else:
+        print(__doc__); return 2
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

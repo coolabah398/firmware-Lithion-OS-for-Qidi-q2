@@ -1,0 +1,11 @@
+#!/bin/sh
+# Independent factory reset for AI Guardian settings: plain shell, no Python,
+# no AI code. Writes the all-OFF defaults atomically and keeps the history.
+CFG="${LITHION_AI_CONFIG_DIR:-$HOME/printer_data/config}"
+D="$CFG/ai-guardian"; mkdir -p "$D"
+cat > "$D/settings.json.tmp-reset" <<'J'
+{"cloud": false, "cloud_url": "", "diagnostics": false, "enabled": false, "poll_s": 20, "quality_monitor": false, "quality_url": "", "repairs": false}
+J
+sync "$D/settings.json.tmp-reset" 2>/dev/null || sync
+mv -f "$D/settings.json.tmp-reset" "$D/settings.json" && sync
+echo "AI Guardian settings reset to defaults (all OFF): $D/settings.json"

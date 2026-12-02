@@ -1,0 +1,112 @@
+{
+  "printers": [
+    {
+      "id": "qidi_q2",
+      "name": "Qidi Q2",
+      "manufacturer": "Qidi",
+      "image": "qidi-q2.png",
+      "preset": "qidi_q2",
+      "print_start_profile": "qidi",
+      "notes": "Lithion OS (mainline Klipper) on the Qidi Q2. Override from printer_database.d/lithion-q2.json.",
+      "heuristics": [
+        {
+          "type": "kinematics_match",
+          "field": "kinematics",
+          "pattern": "corexy",
+          "confidence": 40,
+          "reason": "CoreXY kinematics"
+        },
+        {
+          "type": "sensor_match",
+          "field": "sensors",
+          "pattern": "chamber",
+          "confidence": 70,
+          "reason": "Chamber temperature sensor (enclosed printer)",
+          "corroborating": true
+        },
+        {
+          "type": "object_exists",
+          "field": "printer_objects",
+          "pattern": "heater_generic chamber",
+          "confidence": 80,
+          "reason": "Active chamber heater (Qidi enclosed range)"
+        },
+        {
+          "type": "build_volume_range",
+          "field": "bed_mesh",
+          "min_x": 245,
+          "max_x": 290,
+          "min_y": 245,
+          "max_y": 310,
+          "confidence": 50,
+          "reason": "Build volume ~250x250 (Q2 print area, pos_max 275x295)"
+        },
+        {
+          "type": "hostname_match",
+          "field": "hostname",
+          "pattern": "qidi",
+          "confidence": 80,
+          "reason": "Hostname contains 'qidi'"
+        },
+        {
+          "type": "hostname_match",
+          "field": "hostname",
+          "pattern": "q2",
+          "confidence": 90,
+          "reason": "Hostname contains 'q2'"
+        },
+        {
+          "type": "macro_match",
+          "field": "macros",
+          "pattern": "M141",
+          "confidence": 75,
+          "reason": "M141 chamber heater macro (QIDI stock firmware, not exclusive)",
+          "corroborating": true
+        },
+        {
+          "type": "macro_match",
+          "field": "macros",
+          "pattern": "M191",
+          "confidence": 80,
+          "reason": "M191 chamber temp wait macro (QIDI stock firmware, not exclusive)",
+          "corroborating": true
+        },
+        {
+          "type": "macro_match",
+          "field": "macros",
+          "pattern": "CLEAR_NOZZLE",
+          "confidence": 60,
+          "reason": "CLEAR_NOZZLE macro (common on QIDI printers)"
+        },
+        {
+          "type": "macro_match",
+          "field": "macros",
+          "pattern": "M4029",
+          "confidence": 45,
+          "reason": "M4029 calibration macro (QIDI stock firmware, shared across the range)"
+        },
+        {
+          "type": "mcu_match",
+          "field": "mcu",
+          "pattern": "STM32F407",
+          "confidence": 35,
+          "reason": "STM32F407 main MCU (QIDI new-generation board)"
+        },
+        {
+          "type": "macro_match",
+          "field": "macros",
+          "pattern": "_QD_SETTINGS",
+          "confidence": 99,
+          "reason": "Lithion OS Q2 settings macro"
+        },
+        {
+          "type": "object_exists",
+          "field": "printer_objects",
+          "pattern": "load_cell_probe",
+          "confidence": 85,
+          "reason": "Load-cell nozzle probe (Q2)"
+        }
+      ]
+    }
+  ]
+}

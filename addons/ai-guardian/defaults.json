@@ -1,0 +1,10 @@
+{
+  "cloud": false,
+  "cloud_url": "",
+  "diagnostics": false,
+  "enabled": false,
+  "poll_s": 20,
+  "quality_monitor": false,
+  "quality_url": "",
+  "repairs": false
+}
