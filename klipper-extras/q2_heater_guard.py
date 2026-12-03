@@ -56,6 +56,12 @@ class Q2HeaterGuard:
         self.max_target_unconfirmed = config.getfloat('max_target_unconfirmed', None, above=0.)
         self.confirm_macro = config.get('confirm_macro', None)
         self.confirm_variable = config.get('confirm_variable', None)
+        # rev28: stock QIDI 'z_max_limit' equivalent (mainline Klipper has no such heater option). The heater is held
+        # OFF while Z is not homed or the bed is below this Z; a requested target is remembered and applied as soon
+        # as that is safe again (e.g. after the print-start homing, or when RESUME comes back down).
+        self.z_max_limit = config.getfloat('z_max_limit', None, above=0.)
+        self.wanted = 0.
+        self.deferred = False      # rev29: True only while THIS guard holds the heater off
         if self.max_target_unconfirmed is not None and (
                 self.max_target is None or self.confirm_macro is None
                 or self.confirm_variable is None
@@ -107,13 +113,66 @@ class Q2HeaterGuard:
                 raise printer.command_error(
                     "Q2 HEATER GUARD: %s target %.1f C refused - above the"
                     " allowed maximum %.1f C" % (name, d, limit))
+            if self.z_max_limit is not None:
+                self.wanted = d
+                self.deferred = False
+                if d > 0. and not self.z_ok():
+                    self.deferred = True
+                    orig(0.)
+                    gc = printer.lookup_object('gcode', None)
+                    if gc is not None:
+                        gc.respond_info("Q2 HEATER GUARD: %s %.0f C requested - it stays off until Z is homed and the"
+                                        " bed is above Z%.0f (stock QIDI rule); it then switches on by itself"
+                                        % (name, d, self.z_max_limit))
+                    return
             orig(degrees)
         heater.set_temp = guarded_set_temp
     def _handle_shutdown(self):
         if self.timer is not None:
             self.reactor.unregister_timer(self.timer)
             self.timer = None
+    def z_ok(self):
+        try:
+            ho = self.printer.lookup_object('homing_override', None)
+            if ho is not None and getattr(ho, 'in_script', False):
+                return False          # rev29: homing marks an ASSUMED Z as homed while it runs
+            now = self.reactor.monotonic()
+            th = self.printer.lookup_object('toolhead')
+            homed = th.get_status(now).get('homed_axes', '')
+            if 'z' not in homed:
+                return False
+            zs = [th.get_position()[2]]                  # commanded (move endpoint, ahead of the bed)
+            mr = self.printer.lookup_object('motion_report', None)
+            if mr is not None:
+                try:
+                    zs.append(float(mr.get_status(now)['live_position'][2]))   # where the bed really is now
+                except Exception:
+                    pass
+            return max(zs) <= self.z_max_limit           # rev29: the more cautious of the two
+        except Exception:
+            return False
+    def _interval(self):
+        # rev30: EVERY path of the check uses this (rev29 left a 1 s path once the heater was warm); stock QIDI checks
+        # the chamber Z rule every 0.3 s
+        return 0.25 if self.z_max_limit is not None else 1.
     def _check(self, eventtime):
+        if self.z_max_limit is not None and self._orig_set_temp is not None:
+            _t, tgt = self.heater.get_temp(eventtime)
+            if tgt > 0. and not self.z_ok():
+                self.wanted = max(self.wanted, tgt)
+                self.deferred = True
+                self._orig_set_temp(0.)
+                gc = self.printer.lookup_object('gcode', None)
+                if gc is not None:
+                    gc.respond_info("Q2 HEATER GUARD: %s switched off - the bed is below Z%.0f or Z is not homed"
+                                    " (it switches on again by itself)" % (self.heater_name, self.z_max_limit))
+            elif tgt == 0. and self.deferred and self.wanted > 0. and self.z_ok():
+                # rev29: only heat this guard itself switched off (never re-enable after e.g. a PID tune ended)
+                lim = self.effective_limit()
+                self.deferred = False
+                self._orig_set_temp(min(self.wanted, lim) if lim is not None else self.wanted)
+            elif tgt == 0. and not self.deferred:
+                self.wanted = 0.
         temp, target = self.heater.get_temp(eventtime)
         limit = self.effective_limit()
         if limit is not None and target > limit and self._orig_set_temp is not None:
@@ -131,7 +190,7 @@ class Q2HeaterGuard:
             self.samples.popleft()
         old_t, old_temp = self.samples[0]
         if eventtime - old_t < self.rise_window * 0.8 or temp < self.min_temp_check:
-            return eventtime + 1.
+            return eventtime + self._interval()
         rise = temp - old_temp
         msg = None
         if (pwm == 0. and eventtime - self.last_on_time >= self.off_settle_time
@@ -150,10 +209,14 @@ class Q2HeaterGuard:
             self.tripped = msg
             self.printer.invoke_shutdown(msg)
             return self.reactor.NEVER
-        return eventtime + 1.
+        return eventtime + self._interval()
     def get_status(self, eventtime):
         return {'tripped': self.tripped, 'max_target': self.max_target,
-                'effective_max_target': self.effective_limit()}
+                'effective_max_target': self.effective_limit(),
+                # rev28: Z interlock (stock z_max_limit equivalent)
+                'z_max_limit': self.z_max_limit,
+                'z_ok': True if self.z_max_limit is None else self.z_ok(),
+                'deferred_target': self.wanted if self.z_max_limit is not None else 0.}
 
 def load_config_prefix(config):
     return Q2HeaterGuard(config)

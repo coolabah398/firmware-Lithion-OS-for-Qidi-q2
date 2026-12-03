@@ -1,4 +1,50 @@
-# Lithion OS for the QIDI Q2: known limitations (candidate rev9)
+# Lithion OS for the QIDI Q2: known limitations (candidate rev19)
+
+## Power cuts: automatic resume is experimental and OFF
+
+What works in this version, always on:
+- At every layer change the printer saves where the print is (file, layer, height, position in the file).
+  This is best effort: if the storage is full or failing, the print continues with a warning, and the last
+  saved layer may then be older (or, before the first layer change or for files without layer markers, only
+  the file name is known). A slow or stalled storage device can also delay the screen's Discard.
+- After a power cut the screen shows which print stopped and where. The printer never heats or moves by
+  itself, and homing, probing and new prints are blocked until you remove the part and press **Discard**
+  (`PLR_CLEAR`), so a part left on the bed is never hit by accident.
+
+What is switched off: **continuing the print automatically** (`PLR_RESUME CONFIRM=1`). It re-measures the
+real nozzle height with the load cell and continues from the start of the interrupted layer, refusing
+whenever it cannot show that this is safe. It has passed extensive offline code tests, but the latest
+independent safety review still lists open rare-case items (for example a heating wait that cannot be
+interrupted by the resume time limit, a pause right after resuming being taken for a failed start, and
+objects excluded during the print not being remembered). Until those are closed and it has been tested on a
+real printer, it stays off.
+
+To try it anyway (at your own risk, watching the printer): set `experimental_auto_resume: True` in the
+`[q2_plr_guard]` section of `printer.cfg` and restart Klipper. Even then it only runs after you confirm on
+the screen, and it refuses: the last layer, files that print one object after another or in spiral-vase
+mode, prints made with an X/Y offset, and files whose start code it cannot follow.
+
+### Two related settings and one honest limit
+
+- `stuck_heater_timeout` in `[q2_plr_guard]` (default `0` = off): if set (at least 600 s), all heaters are switched
+  off when one command keeps the printer busy that long during a print. Leave it off unless you set it longer than
+  your longest heat soak or temperature wait - otherwise it could switch the heaters off during a normal start.
+- The blocks after a power cut (no homing, probing or new print until Discard) protect the screen, the web
+  interface and normal G-code. Klipper's internal renamed base commands (for example `M24.1`) can still be typed
+  by hand in a console; do not use them while a power-loss record is pending.
+- Klipper's base commands behind the Lithion OS wrappers (`M24.1`, `M26.1`, `BASE_RESUME`, `BASE_PAUSE`,
+  `_SDCARD_PRINT_FILE_BASE`) and raw `M23` / `SDCARD_RESET_FILE` during a pause skip the safety checks - console only.
+- Raw SD commands typed by hand during a print (for example `M25` followed by `M24`) act exactly like stock Klipper;
+  `M26` (moving the file position) is refused while a print is running, paused or stopped.
+- Printing objects one after another: pause, resume, cancel and print end lift above the tallest part printed so
+  far before travelling; above about 260 mm there is no room for that, so the head then stays above the print.
+- A filament runout reported in the same half second as a Cancel followed by a new print start could pause the new
+  print (Klipper sends the runout pause with a short delay). Resume it, or cancel it.
+- Chamber heater: like the stock QIDI firmware it stays off while Z is not homed or the bed is below Z230, and
+  switches on by itself when that is safe again. If `M191` is sent just as the bed moves back above Z230, it may
+  not wait for the chamber temperature (the heater still switches on a moment later).
+- `M600` (filament change) pauses at Lithion OS's own park position; X/Y/Z/E/L parameters from the slicer are
+  ignored, and the Load / Unload buttons use their normal defaults.
 
 ## In plain English
 
