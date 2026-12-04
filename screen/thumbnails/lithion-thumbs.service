@@ -1,0 +1,10 @@
+[Unit]
+Description=Lithion OS: add model pictures to print files that have none
+
+[Service]
+Type=oneshot
+User=@USER@
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 @DIR@/lithion_thumbs.py @GCODES@ --config-dir @CONFIG@
+TimeoutStartSec=30min

@@ -20,6 +20,7 @@ Tested source printer.cfg: `edadfc9c95d167f9e73b7965b59e207d61464670100ff72ef85f
 `449ca8893141fb784623b6c215f2808c95e4ae3e1d01e64a8af4ed68d8202a26`  screen/preview/gui-files.png
 `45d01bdfee6e4d53a9c9a7bfa6a6a10906ca159949acc4550fca961f1cf19339`  helixscreen/themes/lithion-os.json
 `45d01bdfee6e4d53a9c9a7bfa6a6a10906ca159949acc4550fca961f1cf19339`  screen/helixscreen/themes/lithion-os.json
+`45d300688d4aacf085ae0879ed87d259460b57787321fe81fd3e8bec6ea6e9fa`  screen/thumbnails/lithion-thumbs.path
 `493863e1d33f0e7dd5ef0bee62e1cd9f08cb7ea5ed0f857e9f7f7cf916ace29f`  screen/assets/images/prerendered/splash-3d-light-ultrawide.bin
 `4c947dddcb3e1036f117d6f2bb398cb305e77a4f4fd5275286c77147b474c951`  screen/assets/images/prerendered/splash-3d-light-tiny_alt.bin
 `4cf2b6c76f1d0c961af694db05b52378a7d20eaa67e7171362b035b2dfcb4f66`  addons/ai-guardian/uninstall.sh
@@ -27,12 +28,12 @@ Tested source printer.cfg: `edadfc9c95d167f9e73b7965b59e207d61464670100ff72ef85f
 `602d2be2330854a2993226ca547f91cf9b829a92ccc87f8a753e610ee2021618`  helixscreen/settings.json
 `611d36c54a9fdf8682fbf5591693c84e652f1e1cec2a3ad5f4e19006cb4b881e`  docs/package/INSTALL.md
 `62c5c35a826cbc0241d01bfd83e959596f79365cb8988479bd308811b17cb068`  screen/assets/images/helixscreen-logo.png
-`672f07a4ece32f9e8c719a580020fcf10e3e5c478168346ba570b67643b659cb`  screen/SCREEN-INSTALL.md
 `6a8ba7a69c8d8200cd6cebb475a2c6a567d946413e2923ec5521dfe815b5810c`  screen/assets/images/prerendered/splash-3d-dark-ultrawide.bin
 `6bea2af3acc816b241322be8648e4a8bb7c8f9022bd3a29219b217ea59090a0e`  helixscreen/custom_images/lithion-q2.png
 `6bea2af3acc816b241322be8648e4a8bb7c8f9022bd3a29219b217ea59090a0e`  screen/helixscreen/custom_images/lithion-q2.png
 `74ea2a2a4fe56772b34321077e7a19dd4b372b4aa138e7a9c6512cbcb83afd44`  addons/ai-guardian/klipper/ai_guardian_macros.cfg
 `76b2c6513bcafbfb90ce1aa9772ca16464c78dcab79c748abfb9e5f5cc0d2fbc`  docs/UNATTENDED_READINESS.md
+`770e933bf169c56c2c447e937641af4f4a7f0eb26d5b697691b6de0f1a625fce`  screen/thumbnails/lithion_thumbs.py
 `7df00253de7980360db775e87084ab3448ade2015c74195c0403c48b3bb7c0f3`  helixscreen/lithion-q2.json
 `802070a0bb47be66a7dcace0fe942ba7c4f333fc0c7972f84baca92a3569f29a`  screen/preview/gui-printing.png
 `879e6a8345e065f8ad9ab4eedc1270be4b74844d48bc844ee932c87c538b82d8`  NOTICE.md
@@ -40,6 +41,7 @@ Tested source printer.cfg: `edadfc9c95d167f9e73b7965b59e207d61464670100ff72ef85f
 `8f3df7dca1fb37d9b06d8109b4b2c50c6fbf524b2a33c72f4434c2412681c16c`  klipper-extras/q2_plr_mesh.py
 `91991297eb6f25c25837853d31c36294d2d503bf329bccfa7b80628510270be6`  screen/preview/boot-splash-tiny-on-480x272.png
 `93052e85dcae01ef3007bc65eb29659274628909e773d222662771a96579d78a`  klipper-extras/q2_mesh_guard.py
+`947cfd8d5d92b2ff23f7dd054ee395c766b9fcc5feffaa134a39883ff022e288`  screen/thumbnails/lithion-thumbs.service
 `9678f4826725121957bd7b7f3267430bc4a9a1d88e08701df50c659b21838b21`  screen/preview/gui-home.png
 `967a06c7b725229e14ee6054bcdaf093e01d06407f3bd46749e2dcf6f23179bc`  screen/assets/images/prerendered/splash-logo-large.bin
 `982cce4328e6c06ab9316ee2710fc9fe44581792604d77dc8c50a6d4f83c6329`  screen/assets/images/prerendered/splash-3d-light-large.bin
@@ -49,6 +51,8 @@ Tested source printer.cfg: `edadfc9c95d167f9e73b7965b59e207d61464670100ff72ef85f
 `a30e89928d0fc498beefcb3fc17d6e4642eed48d70405e6213ddad27bf934dcc`  docs/AI_GUARDIAN.md
 `a7f66fd07d19b9ce82d51fe80d76da5ee7c36f560b0ce882c76a53500fc4071c`  docs/package/BACKUP.md
 `a818d224ca26ea8c913f51fdb47907f3a38a5088e2de5701450848e8c7ebb31f`  config/addons.d/00-placeholder.cfg
+`b0a6b18dc682fb7fcd62e907f841a99eba2154f91bd522683400727724bbb0b8`  screen/thumbnails/install-lithion-thumbs.sh
+`b391db50cb404a0996ee3191ff8f1b09098fcfb6c7ec9129a87b31614f9b4874`  screen/preview/thumbnails-examples.png
 `b7c67d86540997f6bfa8911602def7f2e8be9d209eaea10aca9ecb18c41f8368`  docs/package/PHYSICAL-HARDWARE-VERIFICATION-CHECKLIST.md
 `b9ee359a611da93efc1f5cfdf731e3f4da672476187ef9f6a3ad0010ca34a198`  docs/package/ROLLBACK.md
 `bc7fd7795a643ae17534f50528e8c29be61160447a217be8c74c00923ce7af88`  screen/assets/images/prerendered/splash-3d-light-tiny.bin
@@ -69,6 +73,7 @@ Tested source printer.cfg: `edadfc9c95d167f9e73b7965b59e207d61464670100ff72ef85f
 `da65f65d0117309e97e9a8ab25260f691a3fb968236ba6243b8c55d44ea17efb`  screen/preview/gui-overview.png
 `dbe38e95ff9a5270eba2b7feadbb58fcd4405e41a9c00325d5537826c6d56dc5`  config/printer.cfg
 `deb4f0765a4b91301b25972aa523bd50cb7fe35c645b284040bf4ce034e55106`  addons/ai-guardian/bin/lithion-ai-reset
+`df983d6447d869aea469d3f2578d46d4023a13b2c2a9600d5fbfcf65c828dcd2`  screen/SCREEN-INSTALL.md
 `e2176282259673d841961bea74a0e109ed601b9dbee1d5e94ff83f1b3e37fe22`  screen/assets/images/prerendered/splash-3d-dark-large.bin
 `e711543699be3dfc0f5e2e7a5db76fa039a29f13aab23e181ecfa04680faa09b`  docs/KNOWN_LIMITATIONS.md
 `e7af62682273f045cbf10f098dc92b4224266d2d2d507f5e24e1cac080abaa5c`  addons/ai-guardian/bin/lithion-ai

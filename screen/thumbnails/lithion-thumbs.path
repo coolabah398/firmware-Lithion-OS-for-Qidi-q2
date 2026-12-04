@@ -1,0 +1,9 @@
+[Unit]
+Description=Lithion OS: watch the print folder for new files
+
+[Path]
+PathChanged=@GCODES@
+Unit=lithion-thumbs.service
+
+[Install]
+WantedBy=multi-user.target
